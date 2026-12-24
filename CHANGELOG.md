@@ -2,6 +2,12 @@
 
 所有版本均永久保存在 [GitHub Releases](https://github.com/l-Yohan/WinBob/releases) 及对应 Git Tag 中，可随时回溯或下载历史便携版。
 
+## [v2.1.0] - 2026-12-24
+
+- 新增极致轻量版（WinBob-v2.1.0-win-x64-lite.zip，仅 ~319 KB！）：采用原生 C# + 系统自带 Edge WebView2 单进程内核，内存直降至 ~60 MB，100% 保留液态玻璃 UI、5 套主题、译文排序、12 个内置引擎、Alt+1 划词与 14ms 原生离线截图 OCR。
+- 同步提供精简独立全量版（WinBob-v2.1.0-win-x64-full.zip）：剔除 Electron 冗余文件进一步瘦身，完全不依赖 WebView2 且支持外部 JS 插件热加载。
+- 同一 Release 下双包并存，按需自由选择下载，data/config.json 配置 100% 互通，且历史版本 v2.0.0 / v2.0.1 均完整保留。
+
 ## [v2.0.1] - 2026-12-24
 
 - 软件内置版本号显示：设置中心标题栏、扩展/版本页及系统托盘菜单均实时展示当前版本号，支持一键直达 GitHub Releases 查看全部历史版本与下载更新。

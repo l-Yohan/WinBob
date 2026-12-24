@@ -230,6 +230,8 @@
     body.is-web {
       background: var(--shell-bg);
     }
+    body.is-webview2 .desktop-stage { padding: 0; }
+    body.is-webview2 .translator-window { border-radius: 14px; box-shadow: var(--droplet-inner-shadow); }
 
     .desktop-stage {
       width: 100%;
@@ -889,6 +891,7 @@
     // =========================================================
     const IS_DESKTOP = Boolean(window.winbob && window.winbob.isDesktop);
     document.body.classList.add(IS_DESKTOP ? 'is-desktop' : 'is-web');
+    if (window.winbob && window.winbob.isWebView2) document.body.classList.add('is-webview2');
 
     const Backend = {
       async bootstrap() {

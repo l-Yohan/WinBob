@@ -2,7 +2,10 @@
 
 灵感源自 macOS **Bob**，专为 Windows 打造的轻量、高性能、高颜值液态水滴玻璃（Liquid Droplet Glass）桌面翻译软件。
 
-> **免安装绿色便携版**：直接前往右侧 **[Releases](https://github.com/l-Yohan/WinBob/releases)** 下载 `WinBob-v2.0.0-win-x64.zip`，解压后双击 **`WinBob.exe`** 即可在任意 Windows 电脑上开箱即用（无需安装 Node.js）。
+> **双版本免安装绿色便携包**：前往右侧 **[Releases](https://github.com/l-Yohan/WinBob/releases/latest)** 按需自选：
+> - **极致轻量版（推荐，~0.6 MB）**：`WinBob-v2.1.0-win-x64-lite.zip` — 原生 C# + 系统自带 WebView2，单进程、极低内存、秒下即用（Win11 / 常规 Win10 推荐）；
+> - **独立全量版（精简 Electron，~80 MB）**：`WinBob-v2.1.0-win-x64-full.zip` — 完全自带内核不依赖 WebView2 + 支持外部 JS 自定义插件热加载。
+> 两版界面、快捷键、12 个内置翻译引擎、35ms 离线截图 OCR 及 `data/config.json` 配置 **100% 互通**。
 
 ---
 
