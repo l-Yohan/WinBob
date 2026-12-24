@@ -807,7 +807,10 @@
       <!-- Cached Ultra-Fast Settings Drawer -->
       <aside class="drawer-panel" id="pluginsDrawer">
         <div class="drawer-header">
-          <div class="drawer-title">WinBob 设置中心</div>
+          <div class="drawer-title" style="display:flex; align-items:center; gap:6px;">
+            <span>WinBob 设置中心</span>
+            <span class="brand-badge" id="appVersionBadge">v2.0.0</span>
+          </div>
           <div style="display:flex; gap:5px; align-items:center;">
             <button class="cfg-toggle-btn" id="reloadPluginsBtn" title="重新扫描外部自定义插件目录">刷新插件</button>
             <button class="icon-btn" data-close-drawer="pluginsDrawer" title="返回">
@@ -820,7 +823,7 @@
           <button type="button" class="drawer-tab active" data-settings-tab="plugins">翻译插件</button>
           <button type="button" class="drawer-tab" data-settings-tab="themes">5套主题背景</button>
           <button type="button" class="drawer-tab" data-settings-tab="shortcuts">全局热键</button>
-          <button type="button" class="drawer-tab" data-settings-tab="custom">自定义扩展</button>
+          <button type="button" class="drawer-tab" data-settings-tab="custom">扩展 / 版本</button>
         </div>
 
         <!-- 4 Persistent Cached Tab Panes (< 0.5ms instant switch!) -->
@@ -958,6 +961,8 @@
     let appConfig = null;
     let appHistory = [];
     let defaultShortcuts = {};
+    let appVersion = '2.0.0';
+    let appReleasesUrl = 'https://github.com/l-Yohan/WinBob/releases';
     let customPluginDir = '';
     let currentSettingsTab = 'plugins';
     let currentTone = 'standard';
@@ -2022,16 +2027,28 @@
     }
 
     function buildCustomPane() {
-      document.getElementById('pane-custom').innerHTML = `
+      const container = document.getElementById('pane-custom');
+      container.innerHTML = `
+        <div class="guide-card" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div>
+            <h4 style="margin-bottom:2px;">当前版本：WinBob v${escapeHtml(appVersion)}</h4>
+            <p style="font-size:10.5px; color:var(--text-secondary);">每个迭代版本均保留在 GitHub Releases，可随时下载新旧版本。</p>
+          </div>
+          <button type="button" class="translate-cta" id="openReleasesBtn" style="white-space:nowrap;">版本与更新</button>
+        </div>
         <div class="guide-card">
           <h4>已内置 12 个 Bob 主流引擎</h4>
           <p>有道/牛津词典、微软 Bing、Google、AI 大模型（DeepSeek/OpenAI/通义/智谱/Kimi/Gemini/Ollama）、<strong>小牛翻译、彩云小译、腾讯翻译君、火山翻译、阿里云翻译</strong>、DeepL/DeepLX、百度翻译、有道智云。</p>
         </div>
         <div class="guide-card">
           <h4>接入更多第三方接口（外部插件热加载）</h4>
-          <p>打开 <code>${escapeHtml(customPluginDir)}</code>，复制 <code>_example.plugin.js.txt</code> 改名为 <code>xxx.js</code>，写好 <code>fields</code> 与 <code>translate()</code> 后点右上角 <strong>「刷新插件」</strong> 即可免重启加载！</p>
+          <p>打开 <code>${escapeHtml(customPluginDir || 'custom-plugins')}</code>，复制 <code>_example.plugin.js.txt</code> 改名为 <code>xxx.js</code>，写好 <code>fields</code> 与 <code>translate()</code> 后点右上角 <strong>「刷新插件」</strong> 即可免重启加载！</p>
         </div>
       `;
+      container.querySelector('#openReleasesBtn').addEventListener('click', () => {
+        if (IS_DESKTOP && window.winbob.openExternal) window.winbob.openExternal(appReleasesUrl);
+        else window.open(appReleasesUrl, '_blank');
+      });
     }
 
     function collectFormValues(form) {
@@ -2314,6 +2331,10 @@
         appConfig = data.config || {};
         appHistory = data.history || [];
         defaultShortcuts = data.defaultShortcuts || {};
+        if (data.version) appVersion = data.version;
+        if (data.releasesUrl) appReleasesUrl = data.releasesUrl;
+        const verEl = document.getElementById('appVersionBadge');
+        if (verEl) verEl.textContent = `v${appVersion}`;
         if (data.customPluginDir) customPluginDir = data.customPluginDir;
         if (typeof data.pinned === 'boolean') pinBtn.classList.toggle('active', data.pinned);
 

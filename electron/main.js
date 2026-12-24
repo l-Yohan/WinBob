@@ -1,9 +1,14 @@
-const { app, BrowserWindow, globalShortcut, ipcMain, Tray, Menu, screen, nativeImage } = require('electron');
+const { app, BrowserWindow, globalShortcut, ipcMain, Tray, Menu, screen, nativeImage, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { execFile, spawn } = require('child_process');
 
 const ROOT_DIR = path.join(__dirname, '..');
+const APP_VERSION = (() => {
+  try { return require(path.join(ROOT_DIR, 'package.json')).version || '2.0.0'; }
+  catch { return '2.0.0'; }
+})();
+const RELEASES_URL = 'https://github.com/l-Yohan/WinBob/releases';
 
 function resolveDataDir() {
   if (!app.isPackaged) return path.join(ROOT_DIR, 'data');
@@ -529,7 +534,7 @@ function createTray() {
     : nativeImage.createFromPath(ICON_PATH);
 
   tray = new Tray(iconImg);
-  tray.setToolTip('WinBob — 极速液态玻璃翻译器');
+  tray.setToolTip(`WinBob v${APP_VERSION} — 极速液态玻璃翻译器`);
 
   const buildMenu = () => {
     const login = app.getLoginItemSettings();
@@ -560,6 +565,7 @@ function createTray() {
         }
       },
       { type: 'separator' },
+      { label: `版本 v${APP_VERSION} · 检查更新 / 历史版本`, click: () => shell.openExternal(RELEASES_URL) },
       { label: '退出 WinBob', click: () => { isQuitting = true; app.quit(); } }
     ]);
   };
@@ -579,6 +585,9 @@ ipcMain.handle('app:bootstrap', () => {
   const cfg = loadConfig();
   return {
     isDesktop: true,
+    version: APP_VERSION,
+    releasesUrl: RELEASES_URL,
+    dataDir: DATA_DIR,
     plugins: getPluginsMetadata(cfg.general?.pluginOrder),
     config: cfg,
     history: loadHistory(),
@@ -587,6 +596,14 @@ ipcMain.handle('app:bootstrap', () => {
     pinned: isPinned,
     hotkeyStatus: lastRegisteredStatus
   };
+});
+
+ipcMain.handle('app:open-external', (_, url) => {
+  if (/^https?:\/\//i.test(String(url || ''))) {
+    shell.openExternal(String(url));
+    return { ok: true };
+  }
+  return { ok: false };
 });
 
 ipcMain.handle('config:save', (_, patch) => {

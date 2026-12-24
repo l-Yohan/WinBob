@@ -65,4 +65,21 @@ npm start
 npm run build:portable
 ```
 
-产物将输出至 `dist/WinBob-v2.0.0-win-x64.zip`。
+产物将输出至 `dist/WinBob-v<版本号>-win-x64.zip`。
+
+---
+
+## 版本管理与迭代发布（每版永久保留）
+
+每次版本迭代都会自动：
+1. 递增 `package.json` 版本号并写入 [CHANGELOG.md](./CHANGELOG.md)；
+2. 打包全新的版本化便携包 `dist/WinBob-v<版本号>-win-x64.zip`（保留本地所有历史版本压缩包）；
+3. 创建不可变的 Git Tag（如 `v2.0.0`、`v2.0.1`）并推送至 GitHub；
+4. 发布独立的 GitHub Release，**不会覆盖旧版本**，历史版本均可随时在 [Releases](https://github.com/l-Yohan/WinBob/releases) 回溯下载。
+
+一键发布新版本示例：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/release-version.ps1 -Version 2.0.2 -Summary "优化划词速度与新增翻译插件"
+```
+

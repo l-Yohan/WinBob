@@ -20,5 +20,6 @@ contextBridge.exposeInMainWorld('winbob', {
     ipcRenderer.on('app:quick-action', handler);
     return () => ipcRenderer.removeListener('app:quick-action', handler);
   },
-  windowControl: (action, payload) => ipcRenderer.invoke('window:control', action, payload)
+  windowControl: (action, payload) => ipcRenderer.invoke('window:control', action, payload),
+  openExternal: (url) => ipcRenderer.invoke('app:open-external', url)
 });

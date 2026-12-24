@@ -187,7 +187,10 @@ const server = http.createServer(async (req, res) => {
   try {
     if (req.method === 'GET' && urlPath === '/api/bootstrap') {
       const cfg = loadConfig();
+      const pkg = require('./package.json');
       return sendJson(res, 200, {
+        version: pkg.version || '2.0.0',
+        releasesUrl: 'https://github.com/l-Yohan/WinBob/releases',
         plugins: getPluginsMetadata(cfg.general?.pluginOrder),
         config: cfg,
         history: loadHistory(),
