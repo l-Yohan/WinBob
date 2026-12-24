@@ -1,0 +1,73 @@
+/**
+ * WinBob 自定义翻译插件模板（类似 Bob 的 .bobplugin）
+ *
+ * 使用方法：
+ * 1. 复制本文件并改名为 xxx.js（去掉开头的下划线 _），放到 D:\WinBob\plugins\custom\ 目录
+ * 2. 在 WinBob 界面点击「插件 / Key」->「刷新插件」，即可自动识别并支持在界面填写 AppKey 和开关！
+ */
+
+const { rawRequest } = require('../../lib/httpClient');
+
+module.exports = {
+  id: 'my_custom_translator',       // 唯一插件 ID（英文/下划线）
+  name: '我的自定义翻译插件',         // 界面显示的插件名称
+  badge: '自定义 API',               // 徽章文字
+  iconText: '自',                    // 卡片小图标文字（1~2 字符）
+  iconClass: 'custom',               // 图标配色样式
+  description: '示例：接入任意自定义 HTTP 翻译接口（腾讯/火山/彩云小译/自建服务等）',
+  requiresKey: true,                 // 是否需要用户填写 Key
+
+  // 声明配置字段：前端会自动渲染成输入框和“保存/测试连接”按钮！
+  fields: [
+    {
+      key: 'endpoint',
+      label: '接口 URL',
+      type: 'text',
+      placeholder: 'https://api.example.com/translate'
+    },
+    {
+      key: 'apiKey',
+      label: 'API Key / Token',
+      type: 'password',
+      placeholder: '填写你的接口密钥'
+    }
+  ],
+
+  /**
+   * 统一翻译入口
+   * @param {object} params
+   * @param {string} params.text         待翻译文本
+   * @param {string} params.from         源语言 (auto/zh/en/ja/ko/...)
+   * @param {string} params.to           目标语言 (zh/en/ja/ko/...)
+   * @param {string} params.tone         翻译风格 (standard/academic/casual)
+   * @param {object} params.pluginConfig 用户在界面保存的字段值 { endpoint, apiKey }
+   * @param {string} params.proxyUrl     用户配置的代理地址（可选）
+   */
+  async translate({ text, from, to, pluginConfig = {}, proxyUrl = '' }) {
+    const t0 = Date.now();
+    if (!pluginConfig.endpoint) {
+      throw new Error('请先填写接口 URL');
+    }
+
+    const res = await rawRequest(pluginConfig.endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(pluginConfig.apiKey ? { Authorization: `Bearer ${pluginConfig.apiKey}` } : {})
+      },
+      body: { text, from, to },
+      timeoutMs: 15000,
+      proxyUrl
+    });
+
+    if (res.status !== 200) {
+      throw new Error(`接口返回 HTTP ${res.status}`);
+    }
+
+    const data = res.json();
+    return {
+      text: data.result || data.translation || JSON.stringify(data),
+      latencyMs: Date.now() - t0
+    };
+  }
+};

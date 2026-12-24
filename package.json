@@ -1,0 +1,15 @@
+{
+  "name": "winbob-translator",
+  "version": "2.0.0",
+  "description": "WinBob — Ultra-Fast Liquid Glass Desktop Translator & Native OCR for Windows",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "web": "node server.js",
+    "build:helper": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-helper.ps1",
+    "build:portable": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-portable.ps1"
+  },
+  "devDependencies": {
+    "electron": "28.3.3"
+  }
+}

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>WinBob Snip</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      cursor: crosshair;
+      background: #000;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif;
+    }
+    #bgImg {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: fill;
+      pointer-events: none;
+    }
+    #dimMask {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 28, 0.36);
+      pointer-events: none;
+    }
+    #selBox {
+      position: fixed;
+      display: none;
+      border: 2px solid #38bdf8;
+      box-shadow: 0 0 0 9999px rgba(10, 15, 28, 0.42), 0 0 18px rgba(56, 189, 248, 0.45);
+      background: transparent;
+      pointer-events: none;
+    }
+    #sizeBadge {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.82);
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 550;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      pointer-events: none;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+  <img id="bgImg" alt="" />
+  <div id="dimMask"></div>
+  <div id="selBox"></div>
+  <div id="sizeBadge">拖动鼠标框选要 OCR 翻译的区域 · 按 Esc 或右键取消</div>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+    const bgImg = document.getElementById('bgImg');
+    const dimMask = document.getElementById('dimMask');
+    const selBox = document.getElementById('selBox');
+    const sizeBadge = document.getElementById('sizeBadge');
+
+    let startX = 0, startY = 0, dragging = false;
+
+    ipcRenderer.on('snip:init', (_, data) => {
+      selBox.style.display = 'none';
+      dimMask.style.display = 'block';
+      sizeBadge.textContent = '拖动鼠标框选要 OCR 翻译的区域 · 按 Esc 或右键取消';
+      bgImg.onload = () => ipcRenderer.send('snip:ready');
+      bgImg.onerror = () => ipcRenderer.send('snip:ready');
+      bgImg.src = data.imageUrl;
+      if (bgImg.complete && bgImg.naturalWidth > 0) ipcRenderer.send('snip:ready');
+    });
+
+    function cancel() {
+      dragging = false;
+      ipcRenderer.send('snip:cancel');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') cancel();
+    });
+
+    document.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      cancel();
+    });
+
+    document.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      dragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      dimMask.style.display = 'none';
+      selBox.style.display = 'block';
+      selBox.style.left = `${startX}px`;
+      selBox.style.top = `${startY}px`;
+      selBox.style.width = '0px';
+      selBox.style.height = '0px';
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (!dragging) return;
+      const x = Math.min(startX, e.clientX);
+      const y = Math.min(startY, e.clientY);
+      const w = Math.abs(e.clientX - startX);
+      const h = Math.abs(e.clientY - startY);
+      selBox.style.left = `${x}px`;
+      selBox.style.top = `${y}px`;
+      selBox.style.width = `${w}px`;
+      selBox.style.height = `${h}px`;
+      sizeBadge.textContent = `${w} × ${h} px · 松开立即识别翻译`;
+    });
+
+    document.addEventListener('mouseup', (e) => {
+      if (!dragging) return;
+      dragging = false;
+      const x = Math.min(startX, e.clientX);
+      const y = Math.min(startY, e.clientY);
+      const w = Math.abs(e.clientX - startX);
+      const h = Math.abs(e.clientY - startY);
+      if (w < 8 || h < 8) {
+        cancel();
+        return;
+      }
+      // Zero-canvas, zero-PNG, zero-Base64: send physical crop box directly to native WinRT OCR daemon!
+      const scaleX = (bgImg.naturalWidth || window.innerWidth) / window.innerWidth;
+      const scaleY = (bgImg.naturalHeight || window.innerHeight) / window.innerHeight;
+      ipcRenderer.send('snip:complete', {
+        x: Math.round(x * scaleX),
+        y: Math.round(y * scaleY),
+        w: Math.max(1, Math.round(w * scaleX)),
+        h: Math.max(1, Math.round(h * scaleY))
+      });
+    });
+  </script>
+</body>
+</html>

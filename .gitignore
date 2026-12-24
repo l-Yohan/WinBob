@@ -1,0 +1,17 @@
+# Dependencies & build caches
+node_modules/
+.cache/
+dist/
+
+# User runtime data, API keys, history & Chromium profile (NEVER commit!)
+data/
+custom-plugins/
+
+# Compiled native helper (built automatically via scripts/build-helper.ps1)
+bin/
+
+# Local prototype / OS junk
+preview.html
+*.log
+.DS_Store
+Thumbs.db
